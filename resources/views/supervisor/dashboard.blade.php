@@ -214,28 +214,8 @@
     </div>
 </div>
 
-@if(session('success'))
-    <div id="success-toast" role="status" aria-live="polite" class="fixed left-1/2 top-6 z-50 flex w-[calc(100%-2rem)] max-w-md -translate-x-1/2 items-center gap-4 rounded-xl border border-green-500/30 bg-[#0F1829] px-5 py-4 text-white shadow-xl shadow-black/30 transition duration-300 ease-out">
-        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-green-500/15">
-            <i class="fas fa-check text-lg text-green-400" aria-hidden="true"></i>
-        </span>
-        <span>
-            <span class="block text-sm font-semibold text-green-300">Berhasil Terbit!</span>
-            <span class="mt-1 block text-sm text-gray-300">Pesan Anda telah dibagikan dan dapat dibaca oleh seluruh intern.</span>
-        </span>
-    </div>
-@endif
-
 @push('scripts')
 <script>
-    const successToast = document.getElementById('success-toast');
-    if (successToast) {
-        window.setTimeout(() => {
-            successToast.classList.add('translate-y-2', 'opacity-0');
-            window.setTimeout(() => successToast.remove(), 300);
-        }, 3500);
-    }
-
     const weeklyActivityDetails = @json($weeklyActivityDetails);
     const weeklyActivityChart = document.getElementById('weeklyChart');
     const weeklyActivityDetail = document.getElementById('weekly-activity-detail');

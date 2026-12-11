@@ -6,12 +6,18 @@
 
 @section('content')
 <div class="space-y-4">
-    <div class="flex flex-wrap items-end justify-between gap-2">
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
             <h2 class="text-lg font-semibold text-white">Analisis Performa</h2>
             <p class="mt-1 text-sm text-gray-400">Ringkasan penyelesaian dan hasil evaluasi setiap intern.</p>
         </div>
-        <span class="text-xs text-gray-400">{{ $interns->count() }} intern</span>
+        <div class="flex flex-wrap items-center gap-3 sm:justify-end">
+            <span class="text-xs text-gray-400">{{ $interns->count() }} intern</span>
+            <a href="{{ route('supervisor.performance.all-report') }}" class="inline-flex shrink-0 items-center gap-2 rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:border-slate-400 hover:bg-slate-50 hover:text-slate-900 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:ring-offset-[#0F1829]">
+                <i class="fas fa-file-arrow-down" aria-hidden="true"></i>
+                <span>Rekap Semua PDF</span>
+            </a>
+        </div>
     </div>
 
     <div class="grid grid-cols-1 gap-4 xl:grid-cols-2 2xl:grid-cols-3">
@@ -37,7 +43,7 @@
                         <p class="truncate text-xs text-gray-400">{{ $intern->division ?: 'Divisi belum diatur' }}</p>
                     </div>
                 </div>
-                <a href="{{ route('supervisor.performance.report', $intern->id) }}" class="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-gray-700 px-2.5 py-1.5 text-xs text-gray-300 transition hover:border-blue-500 hover:text-blue-700" aria-label="Cetak laporan {{ $intern->name }}">
+                <a href="{{ route('supervisor.performance.report', $intern->id) }}" class="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 shadow-sm transition hover:border-slate-400 hover:bg-slate-50 hover:text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:ring-offset-[#0F1829]" aria-label="Cetak laporan {{ $intern->name }}">
                     <i class="fas fa-print" aria-hidden="true"></i>
                     <span>Laporan</span>
                 </a>

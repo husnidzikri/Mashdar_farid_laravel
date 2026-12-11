@@ -93,6 +93,24 @@
             flex: 0 0 1rem;
             margin-top: 0.125rem;
         }
+        [data-app-toast] {
+            animation: app-toast-enter 220ms ease-out both;
+            transition: opacity 180ms ease, transform 180ms ease;
+        }
+        [data-app-toast].app-toast-dismissed {
+            opacity: 0;
+            transform: translateX(0.75rem);
+        }
+        @keyframes app-toast-enter {
+            from { opacity: 0; transform: translate3d(0.75rem, -0.25rem, 0); }
+            to { opacity: 1; transform: translate3d(0, 0, 0); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            [data-app-toast] {
+                animation: none;
+                transition: none;
+            }
+        }
         .sidebar-link {
             position: relative;
             isolation: isolate;
@@ -547,6 +565,48 @@
     </style>
 </head>
 <body class="min-h-screen overflow-x-hidden bg-navy-dark">
+    @php
+        $appNotificationType = null;
+        $appNotificationMessage = null;
+
+        if (session('success') || session('attendance_check_in_success') || session('leave_request_success')) {
+            $appNotificationType = 'success';
+            $appNotificationMessage = session('success') ?: session('attendance_check_in_success') ?: session('leave_request_success');
+        } elseif (session('warning')) {
+            $appNotificationType = 'warning';
+            $appNotificationMessage = session('warning');
+        } elseif (session('error')) {
+            $appNotificationType = 'error';
+            $appNotificationMessage = session('error');
+        } elseif ($errors->any()) {
+            $appNotificationType = 'validation';
+            $appNotificationMessage = $errors->first();
+        }
+
+        $appNotificationStyles = [
+            'success' => ['title' => 'Berhasil', 'container' => 'border-emerald-200', 'icon' => 'bg-emerald-100 text-emerald-700', 'title_color' => 'text-emerald-900', 'icon_path' => '<path d="m5 12 4 4 9-9"></path>'],
+            'warning' => ['title' => 'Perhatian', 'container' => 'border-amber-200', 'icon' => 'bg-amber-100 text-amber-700', 'title_color' => 'text-amber-900', 'icon_path' => '<path d="M12 9v4m0 4h.01"></path><path d="M10.3 3.9 1.8 18.2A2 2 0 0 0 3.5 21h17a2 2 0 0 0 1.7-2.8L13.7 3.9a2 2 0 0 0-3.4 0Z"></path>'],
+            'error' => ['title' => 'Tidak berhasil', 'container' => 'border-rose-200', 'icon' => 'bg-rose-100 text-rose-700', 'title_color' => 'text-rose-900', 'icon_path' => '<circle cx="12" cy="12" r="9"></circle><path d="m15 9-6 6m0-6 6 6"></path>'],
+            'validation' => ['title' => 'Periksa kembali data', 'container' => 'border-rose-200', 'icon' => 'bg-rose-100 text-rose-700', 'title_color' => 'text-rose-900', 'icon_path' => '<circle cx="12" cy="12" r="9"></circle><path d="M12 8v5m0 3h.01"></path>'],
+        ];
+    @endphp
+    @if($appNotificationType && $appNotificationMessage)
+        @php($appNotificationStyle = $appNotificationStyles[$appNotificationType])
+        <div class="pointer-events-none fixed right-4 top-4 z-[60] flex w-[calc(100%-2rem)] max-w-md sm:right-6 sm:top-6" aria-live="{{ $appNotificationType === 'success' ? 'polite' : 'assertive' }}" aria-atomic="true">
+            <div data-app-toast data-app-toast-type="{{ $appNotificationType }}" role="{{ $appNotificationType === 'success' ? 'status' : 'alert' }}" class="pointer-events-auto flex w-full items-start gap-3 rounded-xl border {{ $appNotificationStyle['container'] }} bg-white p-4 text-slate-700 shadow-xl shadow-slate-950/15">
+                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full {{ $appNotificationStyle['icon'] }}">
+                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{!! $appNotificationStyle['icon_path'] !!}</svg>
+                </span>
+                <div class="min-w-0 flex-1 pt-0.5">
+                    <p class="text-sm font-semibold {{ $appNotificationStyle['title_color'] }}">{{ $appNotificationStyle['title'] }}</p>
+                    <p class="mt-1 break-words text-sm leading-5 text-slate-700">{{ $appNotificationMessage }}</p>
+                </div>
+                <button type="button" data-app-toast-close aria-label="Tutup notifikasi" class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"></path></svg>
+                </button>
+            </div>
+        </div>
+    @endif
     <div class="flex min-h-screen w-full max-w-full overflow-x-hidden">
         <!-- Sidebar -->
         <aside id="app-sidebar" class="overflow-x-hidden bg-navy-darker border-r border-gray-800 flex flex-col fixed h-full z-30">
@@ -580,9 +640,17 @@
                         <i class="fas fa-calendar-check w-5"></i>
                         <span class="sidebar-label ml-3 whitespace-nowrap">Presensi Intern</span>
                     </a>
+                    <a href="{{ route('supervisor.geofence') }}" title="Pengaturan Geofence" class="sidebar-link flex items-center px-4 py-3 text-gray-300 rounded-lg {{ request()->routeIs('supervisor.geofence*') ? 'active text-blue' : '' }}">
+                        <i class="fas fa-location-dot w-5"></i>
+                        <span class="sidebar-label ml-3 whitespace-nowrap">Pengaturan Geofence</span>
+                    </a>
                     <a href="{{ route('supervisor.reviews') }}" title="Review Pekerjaan" class="sidebar-link flex items-center px-4 py-3 text-gray-300 rounded-lg {{ request()->routeIs('supervisor.reviews*') ? 'active text-blue' : '' }}">
                         <i class="fas fa-clipboard-check w-5"></i>
                         <span class="sidebar-label ml-3 whitespace-nowrap">Review Pekerjaan</span>
+                    </a>
+                    <a href="{{ route('supervisor.task-recap') }}" title="Rekap Tugas" class="sidebar-link flex items-center px-4 py-3 text-gray-300 rounded-lg {{ request()->routeIs('supervisor.task-recap') ? 'active text-blue' : '' }}">
+                        <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.75h10a1.25 1.25 0 0 1 1.25 1.25v14A1.25 1.25 0 0 1 17 20.25H7A1.25 1.25 0 0 1 5.75 19V5A1.25 1.25 0 0 1 7 3.75Z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>
+                        <span class="sidebar-label ml-3 whitespace-nowrap">Rekap Tugas</span>
                     </a>
                     <a href="{{ route('supervisor.performance') }}" title="Performa Intern" class="sidebar-link flex items-center px-4 py-3 text-gray-300 rounded-lg {{ request()->routeIs('supervisor.performance*') ? 'active text-blue' : '' }}">
                         <i class="fas fa-chart-column w-5"></i>
@@ -701,6 +769,9 @@
             const validity = control.validity;
             const label = getRequiredFieldLabel(control);
 
+            if (control.required && control.dataset.appTrimmedRequired === 'true' && !control.value.trim()) {
+                return `${label} wajib diisi.`;
+            }
             if (validity.valueMissing) {
                 if (control.type === 'checkbox') return `${label} wajib dicentang.`;
                 if (control.type === 'radio') return `${label} wajib dipilih.`;
@@ -871,6 +942,20 @@
                 closeLogoutModal();
             }
         });
+
+        const appToast = document.querySelector('[data-app-toast]');
+        if (appToast) {
+            const dismissAppToast = () => {
+                if (!appToast.isConnected) return;
+                appToast.classList.add('app-toast-dismissed');
+                window.setTimeout(() => appToast.remove(), 180);
+            };
+
+            appToast.querySelector('[data-app-toast-close]').addEventListener('click', dismissAppToast);
+            if (appToast.dataset.appToastType === 'success') {
+                window.setTimeout(dismissAppToast, 6000);
+            }
+        }
     </script>
 
     @stack('scripts')
